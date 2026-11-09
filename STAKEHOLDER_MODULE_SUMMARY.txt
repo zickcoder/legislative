@@ -1,0 +1,33 @@
+STAKEHOLDER REGISTRATION MODULE INTEGRATION SUMMARY
+====================================================
+
+Integrated from: module-02-stakeholder-registration
+Date: 2026-10-08
+
+FILES INTEGRATED:
+- app/Http/Controllers/StakeholderController.php
+- resources/views/stakeholders/index.blade.php
+- resources/views/stakeholders/create.blade.php
+- resources/views/stakeholders/edit.blade.php
+- resources/views/stakeholders/show.blade.php
+- NEW: resources/views/stakeholders/partials/registration-styles.blade.php
+
+KEY BEHAVIORAL CHANGES:
+- Module 02 landing page uses same visual language as Modules 01, 04, 05, 06
+- Shows total, active, and inactive stakeholder counts
+- Compact table-based stakeholder list that doesn't inflate row height
+- View and Edit actions remain compact
+- Active stakeholders with email receive Invite action
+- Inactive stakeholders or those without email have Invite disabled with explanation
+- Invite opens hearing-selection modal, then calls existing HearingInvitationController@store
+- Preserves current token, Brevo, OTP, and acceptance workflow
+- Stakeholder detail is view-focused; Edit available from detail side panel for authorized users
+- No migration or database changes required
+
+VERIFICATION:
+- All files copied successfully with correct timestamps (October 8)
+- Created new stakeholders/partials directory
+- Added registration-styles.blade.php partial
+- No routes/web.php changes required (reuses existing invitation endpoint)
+
+This integration enhances the stakeholder management interface while maintaining full compatibility with the existing invitation and OTP workflow, providing a more consistent and usable experience for managing stakeholders in the legislative system.

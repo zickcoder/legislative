@@ -1,0 +1,113 @@
+-- ========================================================
+-- Legislative Management System - MySQL Production Dump
+-- Generated: 2026-11-09 16:08:15
+-- ========================================================
+
+SET FOREIGN_KEY_CHECKS=0;
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+SET time_zone = "+08:00";
+
+create table `users` (`id` bigint unsigned not null auto_increment primary key, `name` varchar(255) not null, `email` varchar(191) not null, `email_verified_at` timestamp null, `password` varchar(255) not null, `remember_token` varchar(100) null, `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `users` add unique `users_email_unique`(`email`);
+create table `password_reset_tokens` (`email` varchar(191) not null, `token` varchar(255) not null, `created_at` timestamp null, primary key (`email`)) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+create table `sessions` (`id` varchar(191) not null, `user_id` bigint unsigned null, `ip_address` varchar(45) null, `user_agent` text null, `payload` longtext not null, `last_activity` int not null, primary key (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `sessions` add index `sessions_user_id_index`(`user_id`);
+alter table `sessions` add index `sessions_last_activity_index`(`last_activity`);
+create table `cache` (`key` varchar(191) not null, `value` mediumtext not null, `expiration` bigint not null, primary key (`key`)) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `cache` add index `cache_expiration_index`(`expiration`);
+create table `cache_locks` (`key` varchar(191) not null, `owner` varchar(255) not null, `expiration` bigint not null, primary key (`key`)) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `cache_locks` add index `cache_locks_expiration_index`(`expiration`);
+create table `jobs` (`id` bigint unsigned not null auto_increment primary key, `queue` varchar(191) not null, `payload` longtext not null, `attempts` smallint unsigned not null, `reserved_at` int unsigned null, `available_at` int unsigned not null, `created_at` int unsigned not null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `jobs` add index `jobs_queue_index`(`queue`);
+create table `job_batches` (`id` varchar(191) not null, `name` varchar(255) not null, `total_jobs` int not null, `pending_jobs` int not null, `failed_jobs` int not null, `failed_job_ids` longtext not null, `options` mediumtext null, `cancelled_at` int null, `created_at` int not null, `finished_at` int null, primary key (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+create table `failed_jobs` (`id` bigint unsigned not null auto_increment primary key, `uuid` varchar(191) not null, `connection` text not null, `queue` text not null, `payload` longtext not null, `exception` longtext not null, `failed_at` timestamp not null default CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `failed_jobs` add unique `failed_jobs_uuid_unique`(`uuid`);
+create table `roles` (`id` bigint unsigned not null auto_increment primary key, `name` varchar(191) not null, `display_name` varchar(255) not null, `description` text null, `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `roles` add unique `roles_name_unique`(`name`);
+insert into `roles` (`created_at`, `description`, `display_name`, `name`, `updated_at`) values ('2026-11-09 16:08:15', 'Full system access with all permissions', 'Super Administrator', 'super_admin', '2026-11-09 16:08:15'), ('2026-11-09 16:08:15', 'Can manage hearings, stakeholders, and legislative processes', 'Legislative Officer', 'legislative_officer', '2026-11-09 16:08:15'), ('2026-11-09 16:08:15', 'Basic access for administrative tasks', 'Staff Member', 'staff_member', '2026-11-09 16:08:15');
+alter table `users` add `role_id` bigint unsigned null;
+alter table `users` add constraint `users_role_id_foreign` foreign key (`role_id`) references `roles` (`id`) on delete SET NULL;
+alter table `users` add `is_active` tinyint(1) not null default '1';
+alter table `users` add `last_login_at` timestamp null;
+create table `hearing_invitations` (`id` bigint unsigned not null auto_increment primary key, `hearing_id` bigint unsigned null, `stakeholder_id` bigint unsigned null, `token_hash` varchar(191) not null, `token_expires_at` timestamp not null, `otp_hash` varchar(255) null, `otp_expires_at` timestamp null, `otp_attempts` tinyint unsigned not null default '0', `invitation_status` enum('pending', 'accepted', 'expired', 'cancelled') not null default 'pending', `accepted_at` timestamp null, `used_at` timestamp null, `created_by` bigint unsigned null, `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `hearing_invitations` add unique `hearing_invitations_token_hash_unique`(`token_hash`);
+create table `stakeholders` (`id` bigint unsigned not null auto_increment primary key, `name` varchar(255) not null, `stakeholder_type` varchar(255) null, `organization` varchar(255) null, `email` varchar(191) not null, `phone` varchar(255) null, `address` text null, `notes` text null, `status` varchar(255) not null default 'active', `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `stakeholders` add unique `stakeholders_email_unique`(`email`);
+create table `hearings` (`id` bigint unsigned not null auto_increment primary key, `title` varchar(255) not null, `description` text null, `legislative_matter` varchar(255) not null, `hearing_date` date not null, `start_time` time not null, `end_time` time not null, `venue` varchar(255) not null, `agenda` text null, `status` varchar(255) not null default 'scheduled', `notes` text null, `created_by` bigint unsigned not null, `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `hearings` add constraint `hearings_created_by_foreign` foreign key (`created_by`) references `users` (`id`) on delete cascade;
+create table `hearing_registrations` (`id` bigint unsigned not null auto_increment primary key, `hearing_id` bigint unsigned not null, `stakeholder_id` bigint unsigned null, `participant_name` varchar(255) not null, `participant_email` varchar(255) not null, `participant_phone` varchar(255) null, `organization` varchar(255) null, `participant_type` varchar(255) not null, `registration_status` varchar(255) not null default 'pending', `registered_at` datetime not null, `approved_at` datetime null, `notes` text null, `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `hearing_registrations` add constraint `hearing_registrations_hearing_id_foreign` foreign key (`hearing_id`) references `hearings` (`id`) on delete cascade;
+alter table `hearing_registrations` add constraint `hearing_registrations_stakeholder_id_foreign` foreign key (`stakeholder_id`) references `stakeholders` (`id`) on delete set null;
+create table `attendances` (`id` bigint unsigned not null auto_increment primary key, `hearing_id` bigint unsigned not null, `hearing_registration_id` bigint unsigned not null, `status` enum('present', 'absent') null, `attendance_timing` enum('early', 'on_time', 'late', 'no_show') null, `check_in_at` timestamp null, `check_out_at` timestamp null, `notes` varchar(255) null, `check_in_type` varchar(50) null, `check_out_type` varchar(50) null, `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `attendances` add constraint `attendances_hearing_id_foreign` foreign key (`hearing_id`) references `hearings` (`id`) on delete cascade;
+alter table `attendances` add constraint `attendances_hearing_registration_id_foreign` foreign key (`hearing_registration_id`) references `hearing_registrations` (`id`) on delete cascade;
+alter table `attendances` add unique `attendances_hearing_registration_id_unique`(`hearing_registration_id`);
+alter table `attendances` add `checkout_state` enum('pending', 'checked_out', 'missing', 'manually_resolved') not null default 'pending' after `check_out_type`;
+alter table `attendances` add `checkout_authorized_at` timestamp null after `checkout_state`;
+create table `dynamic_qr_sessions` (`id` bigint unsigned not null auto_increment primary key, `hearing_id` bigint unsigned not null, `session_type` enum('check_in', 'check_out') not null, `token` varchar(64) not null, `is_active` tinyint(1) not null default '0', `expires_at` timestamp not null, `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `dynamic_qr_sessions` add constraint `dynamic_qr_sessions_hearing_id_foreign` foreign key (`hearing_id`) references `hearings` (`id`) on delete cascade;
+alter table `dynamic_qr_sessions` add unique `dynamic_qr_sessions_hearing_id_session_type_unique`(`hearing_id`, `session_type`);
+alter table `dynamic_qr_sessions` add unique `dynamic_qr_sessions_token_unique`(`token`);
+alter table `hearings` add `venue_latitude` decimal(10, 8) null;
+alter table `hearings` add `venue_longitude` decimal(11, 8) null;
+alter table `hearings` add `geofence_radius` int null;
+create table `public_feedbacks` (`id` bigint unsigned not null auto_increment primary key, `hearing_id` bigint unsigned not null, `hearing_registration_id` bigint unsigned not null, `feedback_type` varchar(50) not null, `feedback_title` varchar(255) not null, `stance` varchar(50) not null, `feedback_details` text not null, `created_by` bigint unsigned not null, `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `public_feedbacks` add constraint `public_feedbacks_hearing_id_foreign` foreign key (`hearing_id`) references `hearings` (`id`) on delete cascade;
+alter table `public_feedbacks` add constraint `public_feedbacks_hearing_registration_id_foreign` foreign key (`hearing_registration_id`) references `hearing_registrations` (`id`) on delete restrict;
+alter table `public_feedbacks` add constraint `public_feedbacks_created_by_foreign` foreign key (`created_by`) references `users` (`id`) on delete restrict;
+alter table `public_feedbacks` add index `public_feedbacks_hearing_id_created_at_index`(`hearing_id`, `created_at`);
+alter table `public_feedbacks` add index `public_feedbacks_feedback_type_stance_index`(`feedback_type`, `stance`);
+create table `issues` (`id` bigint unsigned not null auto_increment primary key, `issue_reference` varchar(30) not null, `status` varchar(40) not null default 'open', `source` varchar(60) not null default 'public_feedback', `created_by` bigint unsigned not null, `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `issues` add constraint `issues_created_by_foreign` foreign key (`created_by`) references `users` (`id`) on delete restrict;
+alter table `issues` add index `issues_status_created_at_index`(`status`, `created_at`);
+alter table `issues` add index `issues_source_created_at_index`(`source`, `created_at`);
+alter table `issues` add unique `issues_issue_reference_unique`(`issue_reference`);
+create table `issue_feedback` (`id` bigint unsigned not null auto_increment primary key, `issue_id` bigint unsigned not null, `feedback_id` bigint unsigned not null, `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `issue_feedback` add constraint `issue_feedback_issue_id_foreign` foreign key (`issue_id`) references `issues` (`id`) on delete cascade;
+alter table `issue_feedback` add constraint `issue_feedback_feedback_id_foreign` foreign key (`feedback_id`) references `public_feedbacks` (`id`) on delete cascade;
+alter table `issue_feedback` add unique `issue_feedback_issue_id_feedback_id_unique`(`issue_id`, `feedback_id`);
+alter table `issue_feedback` add index `issue_feedback_feedback_id_index`(`feedback_id`);
+update `issues` set `status` = 'approved' where `status` = 'open';
+alter table `issues` modify `status` varchar(40) not null default 'pending_approval';
+alter table `issues` add `approved_by` bigint unsigned null after `created_by`;
+alter table `issues` add constraint `issues_approved_by_foreign` foreign key (`approved_by`) references `users` (`id`) on delete set null;
+alter table `issues` add `approved_at` timestamp null after `approved_by`;
+alter table `issues` add `rejected_by` bigint unsigned null after `approved_at`;
+alter table `issues` add constraint `issues_rejected_by_foreign` foreign key (`rejected_by`) references `users` (`id`) on delete set null;
+alter table `issues` add `rejected_at` timestamp null after `rejected_by`;
+alter table `issues` add `rejection_reason` text null after `rejected_at`;
+alter table `issues` add `issue_title` varchar(255) null after `issue_reference`;
+alter table `issues` add `target_issue` varchar(255) null after `issue_title`;
+alter table `issues` add `urgency_level` varchar(20) null after `target_issue`;
+alter table `issues` add `issue_details` text null after `urgency_level`;
+alter table `issues` add `logged_by` bigint unsigned null after `created_by`;
+alter table `issues` add constraint `issues_logged_by_foreign` foreign key (`logged_by`) references `users` (`id`) on delete set null;
+alter table `issues` add `logged_at` timestamp null after `logged_by`;
+create table `response_action_tracking` (`id` bigint unsigned not null auto_increment primary key, `action_reference` varchar(50) not null, `issue_id` bigint unsigned not null, `tracking_status` varchar(40) not null default 'pending_deliberation', `committee_decision` varchar(20) null, `action_taken_notes` text null, `justification_notes` text null, `finalized_at` timestamp null, `created_by` bigint unsigned not null, `updated_by` bigint unsigned null, `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `response_action_tracking` add constraint `response_action_tracking_issue_id_foreign` foreign key (`issue_id`) references `issues` (`id`) on delete cascade;
+alter table `response_action_tracking` add constraint `response_action_tracking_created_by_foreign` foreign key (`created_by`) references `users` (`id`) on delete restrict;
+alter table `response_action_tracking` add constraint `response_action_tracking_updated_by_foreign` foreign key (`updated_by`) references `users` (`id`) on delete set null;
+alter table `response_action_tracking` add index `rat_status_finalized_idx`(`tracking_status`, `finalized_at`);
+alter table `response_action_tracking` add index `rat_decision_finalized_idx`(`committee_decision`, `finalized_at`);
+alter table `response_action_tracking` add unique `response_action_tracking_action_reference_unique`(`action_reference`);
+alter table `response_action_tracking` add unique `response_action_tracking_issue_id_unique`(`issue_id`);
+create table `response_action_histories` (`id` bigint unsigned not null auto_increment primary key, `response_action_tracking_id` bigint unsigned not null, `previous_status` varchar(40) null, `new_status` varchar(40) not null, `committee_decision` varchar(20) null, `action_taken_notes` text null, `justification_notes` text null, `changed_by` bigint unsigned not null, `changed_at` timestamp not null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `response_action_histories` add constraint `response_action_histories_response_action_tracking_id_foreign` foreign key (`response_action_tracking_id`) references `response_action_tracking` (`id`) on delete cascade;
+alter table `response_action_histories` add constraint `response_action_histories_changed_by_foreign` foreign key (`changed_by`) references `users` (`id`) on delete restrict;
+alter table `response_action_histories` add index `rah_tracking_changed_at_idx`(`response_action_tracking_id`, `changed_at`);
+alter table `hearings` add `room_type` varchar(60) null after `venue`;
+alter table `hearings` add `venue_room` varchar(100) null after `room_type`;
+alter table `hearing_invitations` add `confirmed_name` varchar(150) null after `accepted_at`;
+alter table `hearing_invitations` add `confirmed_organization` varchar(150) null after `confirmed_name`;
+alter table `hearing_invitations` add `confirmed_contact` varchar(50) null after `confirmed_organization`;
+alter table `hearing_invitations` add `confirmed_at` timestamp null after `confirmed_contact`;
+create table `audit_logs` (`id` bigint unsigned not null auto_increment primary key, `user_id` bigint unsigned null, `user_name` varchar(255) null, `action` varchar(255) not null, `module` varchar(255) not null, `description` varchar(255) not null, `subject_type` varchar(255) null, `subject_id` bigint unsigned null, `metadata` json null, `ip_address` varchar(45) null, `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `audit_logs` add constraint `audit_logs_user_id_foreign` foreign key (`user_id`) references `users` (`id`) on delete set null;
+create table `documents` (`id` bigint unsigned not null auto_increment primary key, `user_id` bigint unsigned null, `title` varchar(255) not null, `document_type` varchar(255) not null, `year` varchar(4) not null, `description` text null, `reference_number` varchar(255) null, `file_path` varchar(255) not null, `file_name` varchar(255) not null, `file_size` varchar(255) null, `status` varchar(255) not null default 'active', `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+alter table `documents` add constraint `documents_user_id_foreign` foreign key (`user_id`) references `users` (`id`) on delete set null;
+
+-- Insert default Super Admin user
+INSERT INTO `users` (`id`, `name`, `email`, `password`, `role_id`, `is_active`, `created_at`, `updated_at`) VALUES (1, 'Super Administrator', 'thacoj@gmail.com', '$2y$12$zrucZLdsjj7OVGgcgUzkTeUjd2DpUxKqQCI0KRrr3u7OrzcpP5/p.', 1, 1, NOW(), NOW()) ON DUPLICATE KEY UPDATE `email` = VALUES(`email`);
+
+SET FOREIGN_KEY_CHECKS=1;
+

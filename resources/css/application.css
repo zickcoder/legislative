@@ -1,0 +1,351 @@
+/*
+ * Custom Application Styles
+ * Primary color: #2c3e50
+ * Background: #f8f9fa
+ */
+
+/* Emil Kowalski Design Engineering - Button Responsiveness */
+.btn-emil {
+    transition: transform 160ms ease-out;
+}
+
+.btn-emil:active {
+    transform: scale(0.97);
+}
+
+/* Sidebar Styles */
+#sidebar-wrapper {
+    min-height: 100vh;
+    width: 15rem;
+    background-color: #2c3e50;
+    color: white;
+    transition: margin-left 0.25s ease-out;
+    /* Desktop default: visible */
+    margin-left: 0;
+}
+#sidebar-wrapper .sidebar-heading {
+    background-color: #1a252f;
+    color: white;
+}
+
+#sidebar-wrapper .list-group-item {
+    border: none;
+    padding: 1rem 1.5rem;
+    background-color: transparent;
+    color: white;
+    border-left: 3px solid transparent;
+}
+
+#sidebar-wrapper .list-group-item.active {
+    background-color: #34495e;
+    border-left-color: #1abc9c;
+    font-weight: 600;
+}
+
+#sidebar-wrapper .list-group-item:hover {
+    background-color: #34495e;
+    border-left-color: #1abc9c;
+    color: white;
+}
+
+#sidebar-wrapper .list-group-item i {
+    margin-right: 10px;
+    width: 20px;
+    text-align: center;
+}
+
+/* Page Content Styles */
+#page-content-wrapper {
+    min-width: 100vw;
+    transition: padding-left 0.25s ease-out;
+    /* Desktop default: offset for sidebar */
+    padding-left: 15rem;
+}
+
+/* Toggle Styles */
+#menu-toggle {
+    width: 2.5rem;
+    height: 2.5rem;
+    background-color: #2c3e50;
+    color: white;
+    border-radius: 0.25rem;
+}
+
+/* Dropdown Styles */
+.dropdown-menu {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    border: none;
+}
+
+.dropdown-item {
+    padding: 0.5rem 1rem;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+    color: #2c3e50;
+}
+
+/* Card Styles */
+.card {
+    border: none;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: 0.5rem;
+    border-top-right-radius: 0.5rem;
+    font-weight: 600;
+}
+
+/* Button Styles */
+.btn-primary {
+    background-color: #2c3e50;
+    border-color: #2c3e50;
+}
+
+.btn-primary:hover {
+    background-color: #1a252f;
+    border-color: #1a252f;
+}
+
+.btn-outline-primary {
+    color: #2c3e50;
+    border-color: #2c3e50;
+}
+
+.btn-outline-primary:hover {
+    background-color: #2c3e50;
+    color: white;
+}
+
+/* Alert Styles */
+.alert {
+    border: none;
+    border-radius: 0.5rem;
+}
+
+/* Footer Styles */
+footer {
+    background-color: white;
+    border-top: 1px solid #dee2e6;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 767.98px) {
+    #sidebar-wrapper {
+        margin-left: -15rem; /* hidden off-screen */
+    }
+    #sidebar-wrapper.active {
+        margin-left: 0; /* show when toggled */
+    }
+    #page-content-wrapper {
+        padding-left: 0; /* no offset when sidebar hidden */
+    }
+    #page-content-wrapper.active {
+        padding-left: 0rem; /* offset when sidebar shown */
+    }
+}
+
+/* Form Styles */
+.form-control:focus {
+    border-color: #2c3e50;
+    box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
+}
+
+.input-group-text {
+    background-color: #f8f9fa;
+    border-color: #ced4da;
+}
+
+/* Badge Styles */
+.badge-primary {
+    background-color: #2c3e50;
+}
+
+/* Text Utilities */
+.text-muted {
+    color: #6c757d !important;
+}
+
+/* List Styles in Dashboard */
+.dashboard-modules-list {
+    list-style: none;
+    padding: 0;
+}
+
+.dashboard-modules-list li {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #eee;
+}
+
+.dashboard-modules-list li:last-child {
+    border-bottom: none;
+}
+
+.dashboard-modules-list i {
+    width: 25px;
+    text-align: center;
+}
+
+/* Public Registration Styles */
+.public-registration-header {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    color: white;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+}
+
+.public-registration-header h1 {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.public-registration-header p {
+    margin-bottom: 0;
+    opacity: 0.9;
+}
+
+.registration-info-card {
+    border-left: 4px solid #2c3e50;
+}
+
+.registration-info-card .card-header {
+    background-color: #e8f4f8;
+    border-color: #bee3eb;
+}
+
+.otp-verification-card {
+    border-left: 4px solid #28a745;
+}
+
+.otp-verification-card .card-header {
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+}
+
+.form-section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.status-badge {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.5em 1em;
+    border-radius: 0.3rem;
+}
+
+.status-badge.pending {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+.status-badge.approved {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.status-badge.rejected {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.status-badge.cancelled {
+    background-color: #e2e3e5;
+    color: #383d41;
+    border: 1px solid #d6d8db;
+}
+
+/* Enhanced Form Styles */
+.form-control-lg {
+    padding: 0.75rem 1rem;
+    font-size: 1.1rem;
+    line-height: 1.5;
+}
+
+.form-control-lg:focus {
+    border-color: #2c3e50;
+    box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
+}
+
+.input-group-lg {
+    margin-bottom: 1rem;
+}
+
+.input-group-lg .form-control {
+    padding: 0.75rem 1rem;
+    font-size: 1.1rem;
+}
+
+.input-group-lg .input-group-text {
+    padding: 0.75rem 1rem;
+    font-size: 1.1rem;
+    background-color: #e9ecef;
+    border-color: #ced4da;
+}
+
+/* Loading Button Styles */
+.loading-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.loading-btn .loading-text {
+    display: inline-block;
+}
+
+.loading-btn .loading-spinner {
+    display: none;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid #ffffff;
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-left: 0.5rem;
+}
+
+.loading-btn.loading .loading-text {
+    visibility: hidden;
+}
+
+.loading-btn.loading .loading-spinner {
+    display: inline-block;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Responsive Adjustments for Public Registration */
+@media (max-width: 767.98px) {
+    .public-registration-header {
+        padding: 1rem;
+    }
+
+    .form-section-title {
+        font-size: 1rem;
+    }
+
+    .form-control-lg,
+    .input-group-lg .form-control,
+    .input-group-lg .input-group-text {
+        padding: 0.6rem 0.8rem;
+        font-size: 1rem;
+    }
+}

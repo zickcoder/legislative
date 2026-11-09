@@ -1,0 +1,24 @@
+UI FIXES INTEGRATION SUMMARY
+============================
+
+Integrated from: hearing-module-01-redesign-ui-fixes
+Date: 2026-10-08
+
+FILES UPDATED:
+- resources/views/hearings/index.blade.php
+- resources/views/hearings/show.blade.php
+- resources/views/hearings/partials/scheduling-styles.blade.php
+
+UI FIXES APPLIED:
+1. Fixed the **Add Hearing** button so its icon/text are visible.
+2. Reworked landing-page table actions into compact 34px icon buttons.
+3. Prevented the action buttons from forcing excessive table-row height.
+4. Kept landing-page actions available from the table as requested.
+5. Removed **Edit**, **Postpone**, and **Cancel** from the Hearing Details page.
+6. Hearing Details now presents the hearing as a details/view surface; the status remains visible.
+
+VERIFICATION:
+- All three files copied successfully with correct timestamps
+- No route or database changes required (as specified)
+
+These UI fixes refine the visual presentation and interaction patterns introduced in the original hearing-module-01-redesign package, addressing specific usability issues identified during manual testing.
