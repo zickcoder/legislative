@@ -106,8 +106,9 @@ alter table `audit_logs` add constraint `audit_logs_user_id_foreign` foreign key
 create table `documents` (`id` bigint unsigned not null auto_increment primary key, `user_id` bigint unsigned null, `title` varchar(255) not null, `document_type` varchar(255) not null, `year` varchar(4) not null, `description` text null, `reference_number` varchar(255) null, `file_path` varchar(255) not null, `file_name` varchar(255) not null, `file_size` varchar(255) null, `status` varchar(255) not null default 'active', `created_at` timestamp null, `updated_at` timestamp null) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 alter table `documents` add constraint `documents_user_id_foreign` foreign key (`user_id`) references `users` (`id`) on delete set null;
 
--- Insert default Super Admin user
+-- Insert default Super Admin users
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `role_id`, `is_active`, `created_at`, `updated_at`) VALUES (1, 'Super Administrator', 'thacoj@gmail.com', '$2y$12$zrucZLdsjj7OVGgcgUzkTeUjd2DpUxKqQCI0KRrr3u7OrzcpP5/p.', 1, 1, NOW(), NOW()) ON DUPLICATE KEY UPDATE `email` = VALUES(`email`);
+INSERT INTO `users` (`id`, `name`, `email`, `password`, `role_id`, `is_active`, `created_at`, `updated_at`) VALUES (2, 'Super Administrator', 'obetlanmardelatorre.14@gmail.com', '$2y$12$zrucZLdsjj7OVGgcgUzkTeUjd2DpUxKqQCI0KRrr3u7OrzcpP5/p.', 1, 1, NOW(), NOW()) ON DUPLICATE KEY UPDATE `email` = VALUES(`email`);
 
 SET FOREIGN_KEY_CHECKS=1;
 

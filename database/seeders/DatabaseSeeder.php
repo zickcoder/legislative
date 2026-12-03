@@ -56,6 +56,16 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
+        if (! User::where('email', 'obetlanmardelatorre.14@gmail.com')->exists()) {
+            User::create([
+                'name' => 'Super Administrator',
+                'email' => 'obetlanmardelatorre.14@gmail.com',
+                'password' => bcrypt('password'),
+                'role_id' => $superAdminRole->id,
+                'is_active' => true,
+            ]);
+        }
+
         // Optional: create a few test users for each role (commented out)
         // User::factory(5)->create([
         //     'role_id' => Role::where('name', 'legislative_officer')->first()->id,
