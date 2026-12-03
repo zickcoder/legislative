@@ -7,6 +7,7 @@ use App\Models\HearingRegistration;
 use App\Services\BrevoService;
 use App\Services\OtpService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Session;
@@ -336,13 +337,46 @@ class PublicInvitationController extends Controller
             'confirmed_contact'      => ['nullable', 'string', 'max:50'],
         ]);
 
-        $existingRegistration = HearingRegistration::where('hearing_id', $invitation->hearing_id)
-            ->where('stakeholder_id', $invitation->stakeholder_id)
-            ->where('registration_status', 'approved')
-            ->first();
+        $registration = DB::transaction(function () use ($invitation, $validated) {
+            $lockedInvitation = HearingInvitation::where('id', $invitation->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if ($existingRegistration) {
-            $invitation->update([
+            $existingRegistration = HearingRegistration::where('hearing_id', $lockedInvitation->hearing_id)
+                ->where('stakeholder_id', $lockedInvitation->stakeholder_id)
+                ->where('registration_status', 'approved')
+                ->lockForUpdate()
+                ->first();
+
+            if ($existingRegistration) {
+                $lockedInvitation->update([
+                    'invitation_status'      => 'accepted',
+                    'accepted_at'            => now(),
+                    'confirmed_name'         => $validated['confirmed_name'],
+                    'confirmed_organization' => $validated['confirmed_organization'] ?? null,
+                    'confirmed_contact'      => $validated['confirmed_contact'] ?? null,
+                    'confirmed_at'           => now(),
+                    'used_at'                => now(),
+                ]);
+
+                return ['registration' => $existingRegistration, 'already_accepted' => true];
+            }
+
+            $created = HearingRegistration::create([
+                'hearing_id'          => $lockedInvitation->hearing_id,
+                'stakeholder_id'      => $lockedInvitation->stakeholder_id,
+                'participant_name'    => $validated['confirmed_name'],
+                'participant_email'   => $lockedInvitation->stakeholder->email,
+                'participant_phone'   => $validated['confirmed_contact'] ?? $lockedInvitation->stakeholder->phone,
+                'organization'        => $validated['confirmed_organization'] ?? $lockedInvitation->stakeholder->organization,
+                'participant_type'    => 'stakeholder',
+                'registration_status' => 'approved',
+                'registered_at'       => now(),
+                'approved_at'         => now(),
+                'notes'               => 'Invited and confirmed via stakeholder invitation system.',
+            ]);
+
+            $lockedInvitation->update([
                 'invitation_status'      => 'accepted',
                 'accepted_at'            => now(),
                 'confirmed_name'         => $validated['confirmed_name'],
@@ -351,42 +385,19 @@ class PublicInvitationController extends Controller
                 'confirmed_at'           => now(),
                 'used_at'                => now(),
             ]);
-            $this->rememberAttendanceRegistration($existingRegistration->id);
-            Session::forget('verified_invitation_id');
-            return Redirect::route('public.invitation.accept', $token)
-                ->with('success', 'Invitation already accepted. Thank you for confirming your details!');
-        }
 
-        $registration = HearingRegistration::create([
-            'hearing_id'          => $invitation->hearing_id,
-            'stakeholder_id'      => $invitation->stakeholder_id,
-            'participant_name'    => $validated['confirmed_name'],
-            'participant_email'   => $invitation->stakeholder->email,
-            'participant_phone'   => $validated['confirmed_contact'] ?? $invitation->stakeholder->phone,
-            'organization'        => $validated['confirmed_organization'] ?? $invitation->stakeholder->organization,
-            'participant_type'    => 'stakeholder',
-            'registration_status' => 'approved',
-            'registered_at'       => now(),
-            'approved_at'         => now(),
-            'notes'               => 'Invited and confirmed via stakeholder invitation system.',
-        ]);
+            return ['registration' => $created, 'already_accepted' => false];
+        });
 
-        $this->rememberAttendanceRegistration($registration->id);
-
-        $invitation->update([
-            'invitation_status'      => 'accepted',
-            'accepted_at'            => now(),
-            'confirmed_name'         => $validated['confirmed_name'],
-            'confirmed_organization' => $validated['confirmed_organization'] ?? null,
-            'confirmed_contact'      => $validated['confirmed_contact'] ?? null,
-            'confirmed_at'           => now(),
-            'used_at'                => now(),
-        ]);
-
+        $this->rememberAttendanceRegistration($registration['registration']->id);
         Session::forget('verified_invitation_id');
 
+        $message = $registration['already_accepted']
+            ? 'Invitation already accepted. Thank you for confirming your details!'
+            : 'Invitation accepted and details confirmed. You are now registered for this hearing.';
+
         return Redirect::route('public.invitation.accept', $token)
-            ->with('success', 'Invitation accepted and details confirmed. You are now registered for this hearing.');
+            ->with('success', $message);
     }
 
     private function rememberAttendanceRegistration(int $registrationId): void

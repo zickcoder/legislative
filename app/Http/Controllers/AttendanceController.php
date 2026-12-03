@@ -82,11 +82,14 @@ class AttendanceController extends Controller
             ->where(function ($query) {
                 $query->where('status', 'completed')
                     ->orWhere(function ($query) {
-                        $query->where('status', 'scheduled')
-                            ->whereRaw(
-                                "TIMESTAMP(hearing_date, end_time) <= ?",
-                                [now()->format('Y-m-d H:i:s')]
-                            );
+                        $nowStr = now()->format('Y-m-d H:i:s');
+                        $query->where('status', 'scheduled');
+
+                        if (DB::getDriverName() === 'mysql') {
+                            $query->whereRaw('TIMESTAMP(hearing_date, end_time) <= ?', [$nowStr]);
+                        } else {
+                            $query->whereRaw("(hearing_date || ' ' || end_time) <= ?", [$nowStr]);
+                        }
                     });
             })
             ->orderByDesc('hearing_date')

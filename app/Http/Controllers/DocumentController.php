@@ -69,7 +69,7 @@ class DocumentController extends Controller
 
         $file = $request->file('file');
         $fileName = $file->getClientOriginalName();
-        $filePath = $file->store('documents/' . $validated['year'], 'public');
+        $filePath = $file->store('documents/' . $validated['year'], 'local');
         $fileSize = $this->formatFileSize($file->getSize());
 
         $doc = Document::create([
@@ -93,20 +93,29 @@ class DocumentController extends Controller
 
     public function download(Document $document)
     {
-        if (!Storage::disk('public')->exists($document->file_path)) {
+        $disk = Storage::disk('local')->exists($document->file_path)
+            ? 'local'
+            : (Storage::disk('public')->exists($document->file_path) ? 'public' : null);
+
+        if (!$disk) {
             return back()->with('error', 'File not found in storage.');
         }
 
         AuditLogger::log('document.downloaded', 'Documents', "Downloaded document: {$document->title}", $document);
 
-        return Storage::disk('public')->download($document->file_path, $document->file_name);
+        return Storage::disk($disk)->download($document->file_path, $document->file_name);
     }
 
     public function destroy(Document $document)
     {
         AuditLogger::log('document.deleted', 'Documents', "Deleted document: {$document->title}", $document);
 
-        Storage::disk('public')->delete($document->file_path);
+        if (Storage::disk('local')->exists($document->file_path)) {
+            Storage::disk('local')->delete($document->file_path);
+        } elseif (Storage::disk('public')->exists($document->file_path)) {
+            Storage::disk('public')->delete($document->file_path);
+        }
+
         $document->delete();
 
         return redirect()->route('documents.index')
