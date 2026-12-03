@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace App\Http\Controllers;
 
@@ -387,88 +387,6 @@ class PublicInvitationController extends Controller
 
         return Redirect::route('public.invitation.accept', $token)
             ->with('success', 'Invitation accepted and details confirmed. You are now registered for this hearing.');
-    });
-
-        // If no invitation found or invalid state
-        if (!$invitation) {
-            return Redirect::back()
-                ->withInput()
-                ->with('error', 'Invalid or expired invitation link.');
-        }
-
-        // Check invitation status and expiration
-        if (
-            $invitation->invitation_status !== 'pending' ||
-            !$invitation->token_expires_at ||
-            $invitation->token_expires_at->isPast() ||
-            $invitation->used_at !== null
-        ) {
-            return Redirect::back()
-                ->withInput()
-                ->with('error', 'This invitation is no longer valid.');
-        }
-
-        // Check if OTP verification session exists and matches
-        $verifiedInvitationId = Session::get('verified_invitation_id');
-        if (!$verifiedInvitationId || (int) $verifiedInvitationId !== (int) $invitation->id) {
-            return Redirect::back()
-                ->withInput()
-                ->with('error', 'Please verify the OTP before accepting the invitation.');
-        }
-
-        // Prevent duplicate registration for this stakeholder and hearing
-        $existingRegistration = HearingRegistration::where('hearing_id', $invitation->hearing_id)
-            ->where('stakeholder_id', $invitation->stakeholder_id)
-            ->where('registration_status', 'approved')
-            ->first();
-
-        if ($existingRegistration) {
-            // If already approved, we can still accept (but it's already accepted)
-            // We'll update the invitation to accepted and used, and clear session
-            $invitation->update([
-                'invitation_status' => 'accepted',
-                'accepted_at'       => now(),
-                'used_at'           => now(),
-            ]);
-
-            $this->rememberAttendanceRegistration($existingRegistration->id);
-            Session::forget('verified_invitation_id');
-
-            return Redirect::route('public.invitation.accept', $token)
-                ->with('success', 'Invitation already accepted. Thank you!');
-        }
-
-        // Create the hearing registration
-        $registration = HearingRegistration::create([
-            'hearing_id'          => $invitation->hearing_id,
-            'stakeholder_id'      => $invitation->stakeholder_id,
-            'participant_name'    => $invitation->stakeholder->name,
-            'participant_email'   => $invitation->stakeholder->email,
-            'participant_phone'   => $invitation->stakeholder->phone,
-            'organization'        => $invitation->stakeholder->organization,
-            'participant_type'    => 'stakeholder', // or we can use the stakeholder's type? The field is participant_type, and we set to 'stakeholder' as per the schema? Let's check the schema: participant_type is a string. We'll set to 'stakeholder' to indicate it's a stakeholder (not public).
-            'registration_status' => 'approved',
-            'registered_at'       => now(),
-            'approved_at'         => now(),
-            'notes'               => 'Invited via stakeholder invitation system.',
-        ]);
-
-        $this->rememberAttendanceRegistration($registration->id);
-
-        // Update invitation to accepted and used
-        $invitation->update([
-            'invitation_status' => 'accepted',
-            'accepted_at'       => now(),
-            'used_at'           => now(),
-        ]);
-
-        // Clear verification session
-        Session::forget('verified_invitation_id');
-
-        // Redirect to a success page (we can use the same accept route with a success message, or to a dedicated page)
-// For now, we redirect to the accept form with a success message (but we are using POST, so we redirect to GET)
-        return Redirect::route('public.invitation.accept', $token)
-            ->with('success', 'Invitation accepted successfully.');
     }
 
     private function rememberAttendanceRegistration(int $registrationId): void

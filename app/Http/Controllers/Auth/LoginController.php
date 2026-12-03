@@ -73,12 +73,6 @@ class LoginController extends Controller
             'login_otp_remember' => $request->boolean('remember'),
         ]);
 
-        // If Brevo API key is not configured (or in local dev), log in directly so demo works seamlessly
-        if (app()->isLocal() || empty(config('services.brevo.api_key'))) {
-            $this->clearLoginOtpSession($request);
-            return $this->completeLogin($request, $user);
-        }
-
         try {
             $brevoService->sendTemplate(
                 (int) config('services.brevo.templates.login_otp'),

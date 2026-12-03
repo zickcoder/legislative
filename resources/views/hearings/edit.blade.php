@@ -102,7 +102,7 @@
                         <label for="room_type">Room Type</label>
                         <select class="hs-control" id="room_type" name="room_type">
                             <option value="">— Select Room Type —</option>
-                            @foreach(['Plenary Hall', 'Committee Room', 'Conference Room', 'Session Hall', 'Online / Virtual', 'Other'] as $type)
+                            @foreach(['Plenary Hall', 'Committee Room', 'Conference Room', 'Session Hall', 'Audio-Visual Room (AVR)', 'Online / Virtual', 'Other'] as $type)
                                 <option value="{{ $type }}" {{ old('room_type', $hearing->room_type) === $type ? 'selected' : '' }}>{{ $type }}</option>
                             @endforeach
                         </select>
