@@ -16,8 +16,7 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer">
 
-    <link rel="stylesheet" href="{{ asset('build/assets/app-D8gJ3E5Q.css') }}">
-    <script type="module" src="{{ asset('build/assets/app-QyadR_Lo.js') }}"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
 
     @stack('head')

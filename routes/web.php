@@ -26,8 +26,7 @@ Route::post('/login/otp', [\App\Http\Controllers\Auth\LoginController::class, 'v
     ->name('login.otp.submit');
 Route::post('/logout', [\App\Http\Controllers\Auth\LoginController::class, 'logout'])->name('logout');
 
-Route::get('/register', [\App\Http\Controllers\Auth\RegisterController::class, 'showRegistrationForm'])->name('register');
-Route::post('/register', [\App\Http\Controllers\Auth\RegisterController::class, 'register']);
+// Public staff self-registration disabled to prevent unauthenticated role assignment.
 
 // Password Reset Routes
 Route::get('/forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');

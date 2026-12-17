@@ -66,7 +66,7 @@ class RegisterController extends Controller
 
         Auth::login($user);
 
-        return redirect($this->redirectPath());
+        return redirect()->intended($this->redirectTo);
     }
 
     /**
